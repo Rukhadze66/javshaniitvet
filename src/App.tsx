@@ -1,1 +1,0 @@
-import{BrowserRouter,Routes,Route}from'react-router';import{LanguageProvider}from'./context/LanguageContext';import BusinessLandingPage from'./pages/BusinessLandingPage';export default function App(){return <BrowserRouter><LanguageProvider><Routes><Route path="*" element={<BusinessLandingPage/>}/></Routes></LanguageProvider></BrowserRouter>}
