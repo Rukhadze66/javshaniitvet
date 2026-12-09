@@ -1,0 +1,1 @@
+export default function BrandLogo({dark=false}:{dark?:boolean}){return <a className={`brand ${dark?'brand-dark':''}`} href="#home" aria-label="ჯავშანი მთავარი"><img src="/javshani-logo.png" alt="ჯავშანი"/></a>}
