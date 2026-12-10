@@ -1,23 +1,317 @@
-import {useState} from 'react';
-import {Link,useParams} from 'react-router';
-import {useLanguage} from '../context/LanguageContext';
-import SiteHeader from '../components/SiteHeader';
-import SiteFooter from '../components/SiteFooter';
-import {Arrow} from '../components/Icons';
+import { useState, type ChangeEvent } from "react";
+import { Link, useParams } from "react-router";
+import { useLanguage } from "../context/LanguageContext";
+import { venues, type VenueId } from "../data/venues";
+import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
+import { Arrow } from "../components/Icons";
 
-const image=(id:string,w=1400)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
-const venueData={
- bowling:{names:['Neon Bowl','ნეონ ბოული'],types:['Bowling','ბოულინგი'],ratings:'4.7',reviews:190,descriptions:['Enjoy a lively night of bowling with friends.','ისიამოვნე ბოულინგით მეგობრებთან ერთად.'],address:['Tbilisi, Georgia','თბილისი, საქართველო'],photo:'photo-1650313525306-b3698a4f3ccd',gallery:['photo-1650313525306-b3698a4f3ccd','photo-1650313525306-b3698a4f3ccd','photo-1650313525306-b3698a4f3ccd','photo-1650313525306-b3698a4f3ccd']},
- billiards:{names:['Cue Club','ქიუ კლუბი'],types:['Billiards','ბილიარდი'],ratings:'4.7',reviews:190,descriptions:['Settle in for a relaxed game of billiards.','მოეწყვე კომფორტულად და ითამაშე ბილიარდი.'],address:['Tbilisi, Georgia','თბილისი, საქართველო'],photo:'photo-1750271328021-d847af57c03c',gallery:['photo-1750271328021-d847af57c03c','photo-1770802938506-4ff457fb59c4','photo-1750271328021-d847af57c03c','photo-1770802938506-4ff457fb59c4']},
- games:{names:['Game Zone','გეიმ ზონა'],types:['Game zone','თამაშები'],ratings:'4.8',reviews:275,descriptions:['Discover arcade games and a neon-lit night out.','აღმოაჩინე არკადული თამაშები და ფერადი საღამო.'],address:['Tbilisi, Georgia','თბილისი, საქართველო'],photo:'photo-1511882150382-421056c89033',gallery:['photo-1511882150382-421056c89033','photo-1511882150382-421056c89033','photo-1511882150382-421056c89033','photo-1511882150382-421056c89033']},
- dining:{names:['Terrace 21','ტერასა 21'],types:['Restaurant & cafe','რესტორანი და კაფე'],ratings:'4.9',reviews:410,descriptions:['A welcoming table, thoughtful food, and a warm atmosphere.','გემრიელი კერძები და თბილი გარემო მყუდრო საღამოსთვის.'],address:['Tbilisi, Georgia','თბილისი, საქართველო'],photo:'photo-1517248135467-4c7edcad34c4',gallery:['photo-1517248135467-4c7edcad34c4','photo-1414235077428-338989a2e8c0','photo-1517248135467-4c7edcad34c4','photo-1414235077428-338989a2e8c0']},
- events:{names:['The Yard','ეზო'],types:['Events','ღონისძიებები'],ratings:'4.6',reviews:146,descriptions:['Find a welcoming setting for your next celebration.','იპოვე მყუდრო სივრცე შენი შემდეგი ღონისძიებისთვის.'],address:['Tbilisi, Georgia','თბილისი, საქართველო'],photo:'photo-1492684223066-81342ee5ff30',gallery:['photo-1492684223066-81342ee5ff30','photo-1492684223066-81342ee5ff30','photo-1492684223066-81342ee5ff30','photo-1492684223066-81342ee5ff30']},
- karting:{names:['Karting Arena','კარტინგ არენა'],types:['Karting','კარტინგი'],ratings:'4.9',reviews:238,descriptions:['Take on the track and race your friends.','გამოდი ტრასაზე და შეეჯიბრე მეგობრებს.'],address:['Tbilisi, Georgia','თბილისი, საქართველო'],photo:'photo-1560990817-2a0037ed1246',gallery:['photo-1560990817-2a0037ed1246','photo-1560990817-2a0037ed1246','photo-1560990817-2a0037ed1246','photo-1560990817-2a0037ed1246']}
-} as const;
-const slotTimes=['10:00','12:00','14:00','16:00','18:00','20:00','22:00'];
-function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-export default function VenueDetailsPage(){const{id='bowling'}=useParams();const{lang}=useLanguage();const ka=lang==='ka';const venue=venueData[id as keyof typeof venueData]??venueData.bowling;const[name,type,description,address]=ka?[venue.names[1],venue.types[1],venue.descriptions[1],venue.address[1]]:[venue.names[0],venue.types[0],venue.descriptions[0],venue.address[0]];const[photo,setPhoto]=useState(0);const[date,setDate]=useState('');const[time,setTime]=useState('');const[guests,setGuests]=useState('2');const[confirmed,setConfirmed]=useState(false);const[tried,setTried]=useState(false);const unavailable=['14:00','18:00'];const gallery=venue.gallery;
-function book(){setTried(true);if(!date||!time||!guests||date<today()||unavailable.includes(time))return;setConfirmed(true)}
-return <><SiteHeader/><main className="venue-page"><section className="venue-hero" style={{backgroundImage:`linear-gradient(90deg,#111827da 0%,#11182782 54%,#1118273b 100%),url(${image(gallery[photo])})`}}><div className="venue-hero-inner"><Link className="venue-back" to="/#popular-places">←　{ka?'უკან ადგილებზე':'Back to places'}</Link><div className="venue-summary"><span className="venue-category">{type}</span><h1>{name}</h1><div className="venue-rating"><span>★</span> {venue.ratings} ({venue.reviews} {ka?'შეფასება':'reviews'})</div><p>{description}</p><div className="venue-tags"><span>⌖　{ka?'თბილისი':'Tbilisi'}</span><span>◇　{type}</span></div></div><div className="venue-thumbnails">{gallery.slice(0,3).map((src,i)=><button className={photo===i?'active':''} key={`${src}-${i}`} onClick={()=>setPhoto(i)} aria-label={`${ka?'ფოტო':'Photo'} ${i+1}`}><img src={image(src,360)} alt={`${name} ${i+1}`}/></button>)}</div></div></section>
-<section className="booking-panel"><div className="booking-heading"><span className="eyebrow">{ka?'დაჯავშნე სტუმრობა':'Plan your visit'}</span><h2>{ka?'დაჯავშნე სტუმრობა':'Book your visit'}</h2><p>{ka?'აირჩიე თარიღი, დრო და სტუმრების რაოდენობა':'Choose your date, time, and party size.'}</p></div><div className="booking-controls"><label className="booking-field"><span>▦</span><div><small>{ka?'თარიღი':'Date'}</small><input type="date" min={today()} value={date} onChange={e=>{setDate(e.target.value);setConfirmed(false)}} aria-label={ka?'თარიღის არჩევა':'Choose date'}/></div></label><fieldset className="booking-field time-field"><legend>{ka?'დრო':'Time'}</legend><div className="time-options">{slotTimes.map(slot=>{const unavailableSlot=unavailable.includes(slot);return <button key={slot} type="button" disabled={unavailableSlot} className={`${time===slot?'chosen':''} ${unavailableSlot?'unavailable':''}`} onClick={()=>{setTime(slot);setConfirmed(false)}} aria-pressed={time===slot}>{slot}</button>})}</div></fieldset><label className="booking-field guest-field"><span>♧</span><div><small>{ka?'სტუმრები':'Guests'}</small><select value={guests} onChange={e=>{setGuests(e.target.value);setConfirmed(false)}} aria-label={ka?'სტუმრების რაოდენობა':'Number of guests'}>{Array.from({length:10},(_,i)=><option key={i+1} value={i+1}>{i+1} {ka?(i===0?'სტუმარი':'სტუმარი'):(i===0?'guest':'guests')}</option>)}</select></div></label><button className="button booking-submit" onClick={book}>{ka?'დაჯავშნა':'Book now'} <Arrow/></button></div>{tried&&!confirmed&&(!date||!time)&&<p className="booking-error" role="alert">{ka?'აირჩიე თარიღი და ხელმისაწვდომი დრო.':'Please choose a date and an available time.'}</p>}{confirmed&&<div className="booking-confirm" role="status"><strong>{ka?'ჯავშანი დადასტურებულია!':'Demo booking confirmed!'}</strong><span>{ka?'ეს დემო ჯავშანია — მონაცემები არსად გაგზავნილა.':'This is a demo booking. Nothing was sent to a server.'} · {date} · {time} · {guests} {ka?'სტუმარი':'guests'}</span><button onClick={()=>{setConfirmed(false);setTried(false)}}>{ka?'ახალი ჯავშანი':'Book another'}</button></div>}</section>
-<section className="venue-details-row"><img src={image(gallery[0],720)} alt={name}/><div className="venue-detail-item"><span>⌖</span><div><b>{ka?'მისამართი':'Location'}</b><p>{address}</p></div></div><div className="venue-detail-item"><span>◷</span><div><b>{ka?'სამუშაო საათები':'Opening hours'}</b><p>10:00 – 24:00</p></div></div><div className="venue-detail-item"><span>★</span><div><b>{ka?'რეიტინგი':'Rating'}</b><p>{venue.ratings} / 5</p></div></div></section></main><SiteFooter/></>}
+const bookingTimes = ["10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"];
+const unavailableTimes = ["14:00", "18:00"];
+
+function getToday() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getImageUrl(photoId: string, width = 1400) {
+  return `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=${width}&q=85`;
+}
+
+function VenueGallery({
+  name,
+  category,
+  rating,
+  reviewCount,
+  description,
+  photos,
+  language,
+}: {
+  name: string;
+  category: string;
+  rating: string;
+  reviewCount: number;
+  description: string;
+  photos: readonly string[];
+  language: "ka" | "en";
+}) {
+  const [selectedPhoto, setSelectedPhoto] = useState(0);
+
+  return (
+    <section
+      className="venue-hero"
+      style={{
+        backgroundImage: `linear-gradient(90deg,#111827da 0%,#11182782 54%,#1118273b 100%),url(${getImageUrl(photos[selectedPhoto])})`,
+      }}
+    >
+      <div className="venue-hero-inner">
+        <Link className="venue-back" to="/#popular-places">
+          ←　{language === "ka" ? "უკან ადგილებზე" : "Back to places"}
+        </Link>
+
+        <div className="venue-summary">
+          <span className="venue-category">{category}</span>
+          <h1>{name}</h1>
+          <div className="venue-rating">
+            <span>★</span> {rating} ({reviewCount}{" "}
+            {language === "ka" ? "შეფასება" : "reviews"})
+          </div>
+          <p>{description}</p>
+          <div className="venue-tags">
+            <span>⌖　{language === "ka" ? "თბილისი" : "Tbilisi"}</span>
+            <span>◇　{category}</span>
+          </div>
+        </div>
+
+        <div className="venue-thumbnails">
+          {photos.slice(0, 3).map((photo, index) => (
+            <button
+              className={selectedPhoto === index ? "active" : ""}
+              key={`${photo}-${index}`}
+              onClick={() => setSelectedPhoto(index)}
+              aria-label={`${language === "ka" ? "ფოტო" : "Photo"} ${index + 1}`}
+            >
+              <img src={getImageUrl(photo, 360)} alt={`${name} ${index + 1}`} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BookingPanel({ language }: { language: "ka" | "en" }) {
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [guestCount, setGuestCount] = useState("2");
+  const [isConfirmed, setIsConfirmed] = useState(false);
+  const [hasTriedToBook, setHasTriedToBook] = useState(false);
+  const isGeorgian = language === "ka";
+
+  function updateDate(event: ChangeEvent<HTMLInputElement>) {
+    setDate(event.target.value);
+    setIsConfirmed(false);
+  }
+
+  function updateTime(selectedTime: string) {
+    setTime(selectedTime);
+    setIsConfirmed(false);
+  }
+
+  function updateGuestCount(event: ChangeEvent<HTMLSelectElement>) {
+    setGuestCount(event.target.value);
+    setIsConfirmed(false);
+  }
+
+  function handleBooking() {
+    setHasTriedToBook(true);
+
+    const dateIsValid = date !== "" && date >= getToday();
+    const timeIsAvailable = time !== "" && !unavailableTimes.includes(time);
+
+    if (!dateIsValid || !timeIsAvailable || !guestCount) return;
+
+    setIsConfirmed(true);
+  }
+
+  return (
+    <section className="booking-panel">
+      <div className="booking-heading">
+        <span className="eyebrow">
+          {isGeorgian ? "დაჯავშნე სტუმრობა" : "Plan your visit"}
+        </span>
+        <h2>{isGeorgian ? "დაჯავშნე სტუმრობა" : "Book your visit"}</h2>
+        <p>
+          {isGeorgian
+            ? "აირჩიე თარიღი, დრო და სტუმრების რაოდენობა"
+            : "Choose your date, time, and party size."}
+        </p>
+      </div>
+
+      <div className="booking-controls">
+        <label className="booking-field">
+          <span>▦</span>
+          <div>
+            <small>{isGeorgian ? "თარიღი" : "Date"}</small>
+            <input
+              type="date"
+              min={getToday()}
+              value={date}
+              onChange={updateDate}
+              aria-label={isGeorgian ? "თარიღის არჩევა" : "Choose date"}
+            />
+          </div>
+        </label>
+
+        <fieldset className="booking-field time-field">
+          <legend>{isGeorgian ? "დრო" : "Time"}</legend>
+          <div className="time-options">
+            {bookingTimes.map((bookingTime) => {
+              const isUnavailable = unavailableTimes.includes(bookingTime);
+
+              return (
+                <button
+                  key={bookingTime}
+                  type="button"
+                  disabled={isUnavailable}
+                  className={`${time === bookingTime ? "chosen" : ""} ${isUnavailable ? "unavailable" : ""}`}
+                  onClick={() => updateTime(bookingTime)}
+                  aria-pressed={time === bookingTime}
+                >
+                  {bookingTime}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <label className="booking-field guest-field">
+          <span>♧</span>
+          <div>
+            <small>{isGeorgian ? "სტუმრები" : "Guests"}</small>
+            <select
+              value={guestCount}
+              onChange={updateGuestCount}
+              aria-label={isGeorgian ? "სტუმრების რაოდენობა" : "Number of guests"}
+            >
+              {Array.from({ length: 10 }, (_, index) => {
+                const count = index + 1;
+                const guestLabel = isGeorgian
+                  ? "სტუმარი"
+                  : count === 1
+                    ? "guest"
+                    : "guests";
+
+                return (
+                  <option key={count} value={count}>
+                    {count} {guestLabel}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+        </label>
+
+        <button className="button booking-submit" onClick={handleBooking}>
+          {isGeorgian ? "დაჯავშნა" : "Book now"} <Arrow />
+        </button>
+      </div>
+
+      {hasTriedToBook && !isConfirmed && (!date || !time) && (
+        <p className="booking-error" role="alert">
+          {isGeorgian
+            ? "აირჩიე თარიღი და ხელმისაწვდომი დრო."
+            : "Please choose a date and an available time."}
+        </p>
+      )}
+
+      {isConfirmed && (
+        <div className="booking-confirm" role="status">
+          <strong>
+            {isGeorgian ? "ჯავშანი დადასტურებულია!" : "Demo booking confirmed!"}
+          </strong>
+          <span>
+            {isGeorgian
+              ? "ეს დემო ჯავშანია — მონაცემები არსად გაგზავნილა."
+              : "This is a demo booking. Nothing was sent to a server."}
+            {" · "}
+            {date} · {time} · {guestCount}{" "}
+            {isGeorgian ? "სტუმარი" : guestCount === "1" ? "guest" : "guests"}
+          </span>
+          <button
+            onClick={() => {
+              setIsConfirmed(false);
+              setHasTriedToBook(false);
+            }}
+          >
+            {isGeorgian ? "ახალი ჯავშანი" : "Book another"}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function VenueInformation({
+  name,
+  address,
+  rating,
+  photo,
+  language,
+}: {
+  name: string;
+  address: string;
+  rating: string;
+  photo: string;
+  language: "ka" | "en";
+}) {
+  const isGeorgian = language === "ka";
+
+  return (
+    <section className="venue-details-row">
+      <img src={getImageUrl(photo, 720)} alt={name} />
+      <div className="venue-detail-item">
+        <span>⌖</span>
+        <div>
+          <b>{isGeorgian ? "მისამართი" : "Location"}</b>
+          <p>{address}</p>
+        </div>
+      </div>
+      <div className="venue-detail-item">
+        <span>◷</span>
+        <div>
+          <b>{isGeorgian ? "სამუშაო საათები" : "Opening hours"}</b>
+          <p>10:00 – 24:00</p>
+        </div>
+      </div>
+      <div className="venue-detail-item">
+        <span>★</span>
+        <div>
+          <b>{isGeorgian ? "რეიტინგი" : "Rating"}</b>
+          <p>{rating} / 5</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function VenueDetailsPage() {
+  const { id = "bowling" } = useParams();
+  const { lang } = useLanguage();
+  const languageIndex = lang === "ka" ? 1 : 0;
+  const venue = venues[id as VenueId] ?? venues.bowling;
+  const name = venue.names[languageIndex];
+  const category = venue.categories[languageIndex];
+  const description = venue.descriptions[languageIndex];
+  const address = venue.addresses[languageIndex];
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="venue-page">
+        <VenueGallery
+          name={name}
+          category={category}
+          rating={venue.rating}
+          reviewCount={venue.reviewCount}
+          description={description}
+          photos={venue.photos}
+          language={lang}
+        />
+        <BookingPanel language={lang} />
+        <VenueInformation
+          name={name}
+          address={address}
+          rating={venue.rating}
+          photo={venue.photos[0]}
+          language={lang}
+        />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

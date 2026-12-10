@@ -1,19 +1,226 @@
-import{useState}from'react';import{useLanguage}from'../context/LanguageContext';import{supabase}from'../services/supabase';import{Arrow,Check}from'../components/Icons';import CustomerSections from'../components/CustomerSections';import SiteFooter from'../components/SiteFooter';import SiteHeader from'../components/SiteHeader';
-export default function BusinessLandingPage(){const{lang,t}=useLanguage();const[range,setRange]=useState('30'),[tab,setTab]=useState('Upcoming'),[status,setStatus]=useState<''|'success'|'config'|'error'>(''),[busy,setBusy]=useState(false);async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase){setStatus('config');return}setBusy(true);const f=new FormData(e.currentTarget);const{error}=await supabase.from('partner_applications').insert({business_name:f.get('business_name'),category:f.get('category'),city:f.get('city'),phone:f.get('phone'),email:f.get('email')});setBusy(false);if(error)setStatus('error');else{setStatus('success');e.currentTarget.reset()}}
-return <><SiteHeader/><main><section id="home" className="hero"><div className="hero-content"><span className="eyebrow">{t.eyebrow}</span><h1>{t.hero}<br/><em>{t.hero2}</em></h1><p>{t.sub}</p><div className="pills"><span>↗ {t.features[0]}</span><span>♧ {t.features[2]}</span><span>★ {lang==='ka'?'ძლიერი ბრენდი':'A stronger brand'}</span></div></div><form id="partner" className="form" onSubmit={submit}><h2>{t.form}</h2><p>{t.formsub}</p><input required name="business_name" placeholder={t.fields[0]}/><select required name="category" defaultValue=""><option value="" disabled>{t.fields[1]}</option>{t.categoriesList.map((x,i)=><option value={["რესტორანი და კაფე","ბოულინგი","კარტინგი, ბილიარდი და სხვა აქტივობა"][i]} key={x}>{x}</option>)}</select><input required name="city" key={lang} defaultValue={lang==='ka'?'თბილისი':'Tbilisi'} placeholder={t.fields[2]}/><input required name="phone" type="tel" placeholder={t.fields[3]}/><input required name="email" type="email" placeholder={t.fields[4]}/><button className="button" disabled={busy}>{busy?'…':t.send}<Arrow/></button>{status&&<div className="status" role="status">{t[status]}{status==='success'&&<button type="button" onClick={()=>setStatus('')}>×</button>}</div>}</form></section><CustomerSections/><section id="partner-categories" className="section"><h2>{t.categories}</h2><div className="categories">{[[lang==='ka'?'რესტორნები და კაფეები':'Restaurants & cafes',lang==='ka'?'სავსე მაგიდები, კმაყოფილი სტუმრები.':'Full tables, happy guests.','photo-1517248135467-4c7edcad34c4'],[lang==='ka'?'ბოულინგი':'Bowling',lang==='ka'?'მეტი თამაში, მეტი გართობა.':'More games, more fun.','photo-1650313525306-b3698a4f3ccd'],[lang==='ka'?'კარტინგი და აქტივობები':'Karting & activities',lang==='ka'?'ახალი სტუმრები შენი სივრცისთვის.':'New guests for your venue.','photo-1560990817-2a0037ed1246']].map(([a,b,c])=><article className="category" style={{backgroundImage:`linear-gradient(0deg,#101720d9,transparent 70%),url(https://images.unsplash.com/${c}?auto=format&fit=crop&w=900&q=85)`}} key={a}><b>{a}</b><span>{b}</span></article>)}</div></section><section id="benefits" className="section why"><h2>{t.why}</h2><p>{t.whySub}</p><div className="features">{t.features.map((x,i)=><article key={x}><div className="feature-icon">{['↗','▦','♧'][i]}</div><h3>{x}</h3><p>{t.featureDesc[i]}</p></article>)}</div></section><section id="how" className="split"><div><span className="eyebrow">{t.business}</span><h2>{t.analytics}</h2><p>{t.analyticsSub}</p><ul><li><Check/> {t.analyticsBullets[0]}</li><li><Check/> {t.analyticsBullets[1]}</li><li><Check/> {t.analyticsBullets[2]}</li></ul></div><div className="dashboard"><strong>🟠 ჯავშანი <small>{t.growth}</small></strong><select value={range} onChange={e=>setRange(e.target.value)}><option value="7">{t.rangeOptions[0]}</option><option value="30">{t.rangeOptions[1]}</option><option value="90">{t.rangeOptions[2]}</option></select><div className="chart">{Array.from({length:10},(_,i)=><i style={{height:`${22+((i*17+Number(range))%60)}%`}} key={i}/>)}</div><div className="stats"><span>{t.stats[0]} <b>{range==='7'?'128':range==='30'?'482':'1,248'}</b></span><span>{t.stats[1]} <b>1,320</b></span></div><small>{t.demo}</small></div></section><section className="split workspace"><div className="dashboard"><strong>🟠 ჯავშანი <small>{t.bookings}</small></strong><div className="tabs">{['Upcoming','Completed','Canceled'].map((x,i)=><button className={tab===x?'active':''} onClick={()=>setTab(x)} key={x}>{t.tabs[i]}</button>)}</div>{t.bookingRows[tab==='Upcoming'?0:tab==='Completed'?1:2].map(x=><div className="booking" key={x}>◉　{x}<b>{t.bookingStatus[tab==='Upcoming'?0:tab==='Completed'?1:2]}</b></div>)}</div><div><h2>{t.workspace}</h2><p>{t.workspaceSub}</p><ul>{t.workspaceBullets.map(x=><li key={x}><Check/>{x}</li>)}</ul></div></section></main><SiteFooter/></>}
+import { useState } from "react";
+import { useLanguage } from "../context/LanguageContext";
+import { Check } from "../components/Icons";
+import CustomerSections from "../components/CustomerSections";
+import PartnerApplicationForm from "../components/PartnerApplicationForm";
+import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
 
+const partnerPhotos = [
+  "photo-1517248135467-4c7edcad34c4",
+  "photo-1650313525306-b3698a4f3ccd",
+  "photo-1560990817-2a0037ed1246",
+];
 
+const bookingTabs = ["Upcoming", "Completed", "Canceled"] as const;
+type BookingTab = (typeof bookingTabs)[number];
 
+function PartnerCategories() {
+  const { lang, t } = useLanguage();
+  const categories = [
+    {
+      title: lang === "ka" ? "რესტორნები და კაფეები" : "Restaurants & cafes",
+      subtitle:
+        lang === "ka"
+          ? "სავსე მაგიდები, კმაყოფილი სტუმრები."
+          : "Full tables, happy guests.",
+      photo: partnerPhotos[0],
+    },
+    {
+      title: lang === "ka" ? "ბოულინგი" : "Bowling",
+      subtitle:
+        lang === "ka" ? "მეტი თამაში, მეტი გართობა." : "More games, more fun.",
+      photo: partnerPhotos[1],
+    },
+    {
+      title: lang === "ka" ? "კარტინგი და აქტივობები" : "Karting & activities",
+      subtitle:
+        lang === "ka"
+          ? "ახალი სტუმრები შენი სივრცისთვის."
+          : "New guests for your venue.",
+      photo: partnerPhotos[2],
+    },
+  ];
 
+  return (
+    <section id="partner-categories" className="section">
+      <h2>{t.categories}</h2>
+      <div className="categories">
+        {categories.map((category) => (
+          <article
+            className="category"
+            key={category.title}
+            style={{
+              backgroundImage: `linear-gradient(0deg,#101720d9,transparent 70%),url(https://images.unsplash.com/${category.photo}?auto=format&fit=crop&w=900&q=85)`,
+            }}
+          >
+            <b>{category.title}</b>
+            <span>{category.subtitle}</span>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
 
+function BenefitsSection() {
+  const { t } = useLanguage();
+  const icons = ["↗", "▦", "♧"];
 
+  return (
+    <section id="benefits" className="section why">
+      <h2>{t.why}</h2>
+      <p>{t.whySub}</p>
+      <div className="features">
+        {t.features.map((feature, index) => (
+          <article key={feature}>
+            <div className="feature-icon">{icons[index]}</div>
+            <h3>{feature}</h3>
+            <p>{t.featureDesc[index]}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
 
+function AnalyticsSection() {
+  const { t } = useLanguage();
+  const [range, setRange] = useState("30");
+  const bookingTotals: Record<string, string> = {
+    "7": "128",
+    "30": "482",
+    "90": "1,248",
+  };
 
+  return (
+    <section id="how" className="split">
+      <div>
+        <span className="eyebrow">{t.business}</span>
+        <h2>{t.analytics}</h2>
+        <p>{t.analyticsSub}</p>
+        <ul>
+          {t.analyticsBullets.map((benefit) => (
+            <li key={benefit}>
+              <Check /> {benefit}
+            </li>
+          ))}
+        </ul>
+      </div>
 
+      <div className="dashboard">
+        <strong>
+          🟠 ჯავშანი <small>{t.growth}</small>
+        </strong>
+        <select
+          value={range}
+          onChange={(event) => setRange(event.target.value)}
+        >
+          <option value="7">{t.rangeOptions[0]}</option>
+          <option value="30">{t.rangeOptions[1]}</option>
+          <option value="90">{t.rangeOptions[2]}</option>
+        </select>
+        <div className="chart">
+          {Array.from({ length: 10 }, (_, index) => (
+            <i
+              key={index}
+              style={{ height: `${22 + ((index * 17 + Number(range)) % 60)}%` }}
+            />
+          ))}
+        </div>
+        <div className="stats">
+          <span>
+            {t.stats[0]} <b>{bookingTotals[range]}</b>
+          </span>
+          <span>
+            {t.stats[1]} <b>1,320</b>
+          </span>
+        </div>
+        <small>{t.demo}</small>
+      </div>
+    </section>
+  );
+}
 
+function WorkspaceSection() {
+  const { t } = useLanguage();
+  const [activeTab, setActiveTab] = useState<BookingTab>("Upcoming");
+  const activeTabIndex = bookingTabs.indexOf(activeTab);
 
+  return (
+    <section className="split workspace">
+      <div className="dashboard">
+        <strong>
+          🟠 ჯავშანი <small>{t.bookings}</small>
+        </strong>
+        <div className="tabs">
+          {bookingTabs.map((tab, index) => (
+            <button
+              className={activeTab === tab ? "active" : ""}
+              onClick={() => setActiveTab(tab)}
+              key={tab}
+            >
+              {t.tabs[index]}
+            </button>
+          ))}
+        </div>
+        {t.bookingRows[activeTabIndex].map((booking) => (
+          <div className="booking" key={booking}>
+            ◉　{booking}
+            <b>{t.bookingStatus[activeTabIndex]}</b>
+          </div>
+        ))}
+      </div>
 
+      <div>
+        <h2>{t.workspace}</h2>
+        <p>{t.workspaceSub}</p>
+        <ul>
+          {t.workspaceBullets.map((benefit) => (
+            <li key={benefit}>
+              <Check /> {benefit}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
+export default function BusinessLandingPage() {
+  const { lang, t } = useLanguage();
 
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <section id="home" className="hero">
+          <div className="hero-content">
+            <span className="eyebrow">{t.eyebrow}</span>
+            <h1>
+              {t.hero}
+              <br />
+              <em>{t.hero2}</em>
+            </h1>
+            <p>{t.sub}</p>
+            <div className="pills">
+              <span>↗ {t.features[0]}</span>
+              <span>♧ {t.features[2]}</span>
+              <span>
+                ★ {lang === "ka" ? "ძლიერი ბრენდი" : "A stronger brand"}
+              </span>
+            </div>
+          </div>
+          <PartnerApplicationForm />
+        </section>
 
-
+        <CustomerSections />
+        <PartnerCategories />
+        <BenefitsSection />
+        <AnalyticsSection />
+        <WorkspaceSection />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

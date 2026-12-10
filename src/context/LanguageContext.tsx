@@ -1,4 +1,43 @@
-import {createContext,useContext,useState,useEffect,type ReactNode} from 'react';import{copy,type Language}from'../i18n/translations';
-const C=createContext<{lang:Language;setLang:(v:Language)=>void;t:(typeof copy)[Language]}>({lang:'ka',setLang:()=>{},t:copy.ka});export function LanguageProvider({children}:{children:ReactNode}){const[lang,setLang]=useState<Language>('ka');useEffect(()=>{document.documentElement.lang=lang},[lang]);return <C.Provider value={{lang,setLang,t:copy[lang]}}>{children}</C.Provider>}export const useLanguage=()=>useContext(C);
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { copy, type Language } from "../i18n/translations";
 
+interface LanguageContextValue {
+  lang: Language;
+  setLang: (language: Language) => void;
+  t: (typeof copy)[Language];
+}
 
+const LanguageContext = createContext<LanguageContextValue>({
+  lang: "ka",
+  setLang: () => {},
+  t: copy.ka,
+});
+
+interface LanguageProviderProps {
+  children: ReactNode;
+}
+
+export function LanguageProvider({ children }: LanguageProviderProps) {
+  const [lang, setLang] = useState<Language>("ka");
+
+  // Keep the document language in sync for browsers and assistive technology.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  return (
+    <LanguageContext.Provider value={{ lang, setLang, t: copy[lang] }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  return useContext(LanguageContext);
+}
